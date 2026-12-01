@@ -131,7 +131,6 @@ return {
                 --    https://github.com/pmizio/typescript-tools.nvim
                 --
                 -- But for many setups, the LSP (`ts_ls`) will work just fine
-                ts_ls = {},
                 tinymist = {
                     settings = {
                         formatterMode = "typstyle",
@@ -186,10 +185,13 @@ return {
             -- You can press `g?` for help in this menu.
             local ensure_installed = vim.tbl_keys(servers or {})
             vim.list_extend(ensure_installed, {
-                -- You can add other tools here that you want Mason to install
+                "ts_ls",
             })
 
             require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
+
+            -- tsc (TypeScript 7 native LSP) runs from each project's node_modules, so Mason must not install it
+            servers = vim.tbl_extend("error", servers, require("config.typescript_servers"))
 
             for name, server in pairs(servers) do
                 vim.lsp.config(name, server)
