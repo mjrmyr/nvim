@@ -48,7 +48,7 @@ return {
                                 vim.tbl_extend("force", opts, { desc = "zk: go to linked note" })
                             )
 
-                            -- Insert a link to another note while in insert/normal mode
+                            -- Insert a link to another note while in normal mode
                             vim.keymap.set(
                                 "n",
                                 "<leader>zi",
@@ -65,17 +65,6 @@ return {
             })
 
             -- ── Custom commands ───────────────────────────────────────────────────
-            -- Create a fleeting (quick-capture) note, always in the `inbox/` dir.
-            commands.add("ZkNewFleeting", function(opts)
-                opts = vim.tbl_extend("force", opts or {}, { dir = "inbox" })
-                vim.ui.input({ prompt = "Fleeting note title: " }, function(input)
-                    if input and input ~= "" then
-                        opts.title = input
-                    end
-                    zk.new(opts)
-                end)
-            end)
-
             -- Create a permanent note in `notes/`.
             commands.add("ZkNewPermanent", function(opts)
                 opts = vim.tbl_extend("force", opts or {}, { dir = "notes", group = "permanent" })
@@ -98,15 +87,6 @@ return {
                     opts.title = input
                     zk.new(opts)
                 end)
-            end)
-
-            -- Open today's daily note (creates it if it doesn't exist yet).
-            commands.add("ZkDaily", function(opts)
-                opts = vim.tbl_extend("force", opts or {}, {
-                    dir = "daily",
-                    group = "daily",
-                })
-                zk.new(opts)
             end)
 
             -- Fuzzy-search files in the notebook's docs/ directory.
@@ -136,18 +116,13 @@ return {
             end
 
             -- Note creation
-            map("<leader>zn", "<Cmd>ZkNewFleeting<CR>", "[f]leeting note")
-            map("<leader>zp", "<Cmd>ZkNewPermanent<CR>", "[p]ermanent note")
+            map("<leader>zn", "<Cmd>ZkNewPermanent<CR>", "[p]ermanent note")
             map("<leader>zr", "<Cmd>ZkNewReference<CR>", "[r]eference note")
-            map("<leader>zd", "<Cmd>ZkDaily<CR>", "[d]aily note")
 
             -- Browsing
             map("<leader>zo", "<Cmd>ZkNotes<CR>", "[o]pen / search notes")
             map("<leader>zt", "<Cmd>ZkTags<CR>", "[t]ags picker")
             map("<leader>zb", "<Cmd>ZkBrowseDocs<CR>", "[b]rowse docs")
-
-            -- Full-text search inside notes
-            map("<leader>zs", "<Cmd>ZkNotes { match = vim.fn.input('Search: ') }<CR>", "[s]earch in notes")
         end,
     },
 }
