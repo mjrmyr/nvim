@@ -66,9 +66,9 @@ return {
 
             -- ── Custom commands ───────────────────────────────────────────────────
             -- Create a permanent note in `notes/`.
-            commands.add("ZkNewPermanent", function(opts)
+            commands.add("ZkNewZettel", function(opts)
                 opts = vim.tbl_extend("force", opts or {}, { dir = "notes", group = "permanent" })
-                vim.ui.input({ prompt = "Permanent note title: " }, function(input)
+                vim.ui.input({ prompt = "Zettel title: " }, function(input)
                     if not input or input == "" then
                         return
                     end
@@ -78,7 +78,7 @@ return {
             end)
 
             -- Create a source note in `references/`
-            commands.add("ZkNewReference", function(opts)
+            commands.add("ZkNewReferenceNote", function(opts)
                 opts = vim.tbl_extend("force", opts or {}, { dir = "references", group = "reference" })
                 vim.ui.input({ prompt = "Reference note title: " }, function(input)
                     if not input or input == "" then
@@ -116,8 +116,8 @@ return {
             end
 
             -- Note creation
-            map("<leader>zn", "<Cmd>ZkNewPermanent<CR>", "[p]ermanent note")
-            map("<leader>zr", "<Cmd>ZkNewReference<CR>", "[r]eference note")
+            map("<leader>zn", "<Cmd>ZkNewZettel<CR>", "[n]ew zettel")
+            map("<leader>zr", "<Cmd>ZkNewReferenceNote<CR>", "[r]eference note")
 
             -- Browsing
             map("<leader>zo", "<Cmd>ZkNotes<CR>", "[o]pen / search notes")
