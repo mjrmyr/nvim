@@ -67,7 +67,11 @@ return {
             -- ── Custom commands ───────────────────────────────────────────────────
             -- Create a permanent note in `notes/`.
             commands.add("ZkNewZettel", function(opts)
-                opts = vim.tbl_extend("force", opts or {}, { dir = "notes", group = "permanent" })
+                opts = vim.tbl_extend("force", opts or {}, {
+                    notebook_path = vim.env.ZK_NOTEBOOK_DIR,
+                    dir = vim.env.ZK_NOTEBOOK_DIR,
+                    group = "permanent",
+                })
                 vim.ui.input({ prompt = "Zettel title: " }, function(input)
                     if not input or input == "" then
                         return
@@ -79,7 +83,11 @@ return {
 
             -- Create a source note in `references/`
             commands.add("ZkNewReferenceNote", function(opts)
-                opts = vim.tbl_extend("force", opts or {}, { dir = "references", group = "reference" })
+                opts = vim.tbl_extend("force", opts or {}, {
+                    notebook_path = vim.env.ZK_NOTEBOOK_DIR,
+                    dir = vim.env.ZK_NOTEBOOK_DIR,
+                    group = "reference",
+                })
                 vim.ui.input({ prompt = "Reference note title: " }, function(input)
                     if not input or input == "" then
                         return
