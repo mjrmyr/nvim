@@ -6,6 +6,7 @@ return {
         -- and keymaps after setup runs.
         config = function()
             local zk = require("zk")
+            local zk_api = require("zk.api")
             local commands = require("zk.commands")
             local zk_util = require("zk.util")
             local telescope = require("telescope.builtin")
@@ -65,19 +66,28 @@ return {
             })
 
             -- ── Custom commands ───────────────────────────────────────────────────
-            -- Create a permanent note in `notes/`.
-            commands.add("ZkNewZettel", function(opts)
-                opts = vim.tbl_extend("force", opts or {}, {
-                    notebook_path = vim.env.ZK_NOTEBOOK_DIR,
-                    dir = vim.env.ZK_NOTEBOOK_DIR,
-                    group = "permanent",
-                })
-                vim.ui.input({ prompt = "Zettel title: " }, function(input)
-                    if not input or input == "" then
-                        return
-                    end
-                    opts.title = input
-                    zk.new(opts)
+            commands.add("ZkNewZettel", function()
+                zk_api.new(vim.env.ZK_NOTEBOOK_DIR, { dir = ".", dryRun = true }, function(err, draft)
+                    assert(err == nil, tostring(err))
+
+                    local buffer = vim.fn.bufadd(draft.path)
+                    vim.fn.bufload(buffer)
+                    local draft_lines = vim.split(draft.content:gsub("\n$", ""), "\n", { plain = true })
+                    vim.api.nvim_buf_set_lines(buffer, 0, -1, false, draft_lines)
+                    vim.bo[buffer].modified = false
+                    local width = math.floor(vim.o.columns * 0.8)
+                    local height = math.floor(vim.o.lines * 0.7)
+                    local window = vim.api.nvim_open_win(buffer, true, {
+                        relative = "editor",
+                        width = width,
+                        height = height,
+                        row = math.floor((vim.o.lines - height) / 2),
+                        col = math.floor((vim.o.columns - width) / 2),
+                        border = "rounded",
+                        style = "minimal",
+                    })
+                    vim.api.nvim_win_set_cursor(window, { vim.api.nvim_buf_line_count(buffer), 0 })
+                    vim.cmd.startinsert({ bang = true })
                 end)
             end)
 
